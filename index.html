@@ -4,13 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checklist Limpieza</title>
-    <!-- ESTA LÍNEA CONECTA CON TUS DATOS -->
+    
+    <!-- CONEXIONES PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#16a34a">
+    <link rel="apple-touch-icon" href="icono.png">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js');
+            });
+        }
+    </script>
+    <!-------------------->
+
     <script src="datos.js"></script>
     <style>
         body { font-family: sans-serif; background: #f1f5f9; margin: 0; padding-bottom: 80px; color: #0f172a; }
         header { background: #fff; padding: 15px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
-        h1 { font-size: 1.2rem; margin-top: 0; }
-        button { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; margin-right: 5px; }
+        h1 { font-size: 1.2rem; margin-top: 0; margin-bottom: 15px; }
+        button { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; margin-right: 5px; font-size: 0.9rem;}
         button.rojo { color: #dc2626; }
         .barra-fondo { background: #e2e8f0; height: 10px; border-radius: 99px; margin-top: 10px; overflow: hidden; }
         .barra-progreso { background: #16a34a; height: 100%; width: 0%; transition: width 0.3s; }
@@ -44,10 +57,9 @@
     </header>
 
     <main id="app"></main>
-    <footer>El progreso se guarda automáticamente.</footer>
+    <footer>El progreso se guarda automáticamente en este dispositivo.</footer>
 
     <script>
-        // Esperar a que la página cargue por completo para que "listaDatos" ya esté disponible
         window.onload = function() {
             var estado = JSON.parse(localStorage.getItem("checklist_v5") || "{}");
             var app = document.getElementById("app");
