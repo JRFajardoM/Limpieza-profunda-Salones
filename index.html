@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checklist Limpieza</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#16a34a">
+    <!-- ESTA LÍNEA CONECTA CON TUS DATOS -->
+    <script src="datos.js"></script>
     <style>
         body { font-family: sans-serif; background: #f1f5f9; margin: 0; padding-bottom: 80px; color: #0f172a; }
         header { background: #fff; padding: 15px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
@@ -15,7 +15,6 @@
         .barra-fondo { background: #e2e8f0; height: 10px; border-radius: 99px; margin-top: 10px; overflow: hidden; }
         .barra-progreso { background: #16a34a; height: 100%; width: 0%; transition: width 0.3s; }
         #textoGlobal { font-size: 0.85rem; color: #64748b; margin-top: 5px; display: block; }
-        
         main { max-width: 800px; margin: 15px auto; padding: 0 15px; }
         .seccion { background: #fff; margin-bottom: 15px; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; }
         .seccion-cab { padding: 15px; background: #fafafa; cursor: pointer; display: flex; align-items: center; gap: 10px; }
@@ -23,13 +22,11 @@
         .contador { font-size: 0.8rem; color: #64748b; font-weight: bold; }
         .seccion-cuerpo { display: none; padding: 0 15px; }
         .seccion.abierta .seccion-cuerpo { display: block; }
-        
         .actividad { display: flex; gap: 12px; padding: 15px 0; border-top: 1px solid #f1f5f9; cursor: pointer; align-items: flex-start; }
         .check { width: 24px; height: 24px; border: 2px solid #cbd5e1; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: transparent; flex-shrink: 0; }
         .texto { font-size: 0.95rem; line-height: 1.4; }
         .actividad.hecha .check { background: #16a34a; border-color: #16a34a; color: #fff; }
         .actividad.hecha .texto { text-decoration: line-through; color: #94a3b8; }
-        
         .nota { background: #eff6ff; color: #1e40af; padding: 10px; border-radius: 6px; font-size: 0.85rem; margin: 10px 0; border-left: 4px solid #3b82f6; }
         footer { text-align: center; padding: 20px; color: #64748b; font-size: 0.8rem; }
     </style>
@@ -39,7 +36,6 @@
     <header>
         <h1> Checklist Limpieza</h1>
         <div>
-            <button onclick="exportar()"> Exportar</button>
             <button onclick="window.print()"> Imprimir</button>
             <button class="rojo" onclick="reiniciar()">↺ Reiniciar</button>
         </div>
@@ -51,53 +47,50 @@
     <footer>El progreso se guarda automáticamente.</footer>
 
     <script>
-        var secciones = [
-            { id: "1", titulo: "LIMPIEZA LIGERA", items: ["Baño. Limpiar grifería y herrajes con un cepillo de dientes. En caso de ser necesario, usar detergente para eliminar el sarro.", "Pisos. Trapear los pisos. Si hay manchas superficiales en las juntas, remover con un cepillo de dientes y detergente diluido.", "Sillas. Si hay partes tapizadas, aspirar o limpiar con un cepillo suave. Retirar cualquier sustancia adherida."] },
-            { id: "2", titulo: "MOBILIARIO DE AUDIO/VIDEO Y LITERATURA", items: ["Limpiar el mobiliario por dentro y por fuera con un trapo de microfibra humedecido con desinfectante y ordenar los equipos, cables y literatura.", "Retirar cualquier artículo que no corresponda a estos departamentos."], nota: "Es preferible que esta tarea la realice alguien que esté familiarizado con cada departamento." },
-            { id: "3", titulo: "PAREDES", items: ["Si los trabajos implican una altura de 1,80 metros o más, ver recordatorios.", "Donde haya polvo, desempolvar las paredes interiores y exteriores con un plumero o trapo de microfibra seco.", "Limpiar las manchas de las paredes utilizando un trapo limpio ligeramente húmedo, sin tallar fuerte. Remover telarañas y polvo acumulado en las esquinas."] },
-            { id: "4", titulo: "PUERTAS Y VENTANAS", items: ["Desempolvar los bordes y marcos de las puertas y ventanas.", "Limpiar cerradura y las manijas con un trapo ligeramente humedecido con desinfectante diluido.", "Adicionalmente, limpiar las protecciones de metal y persianas, utilizando brochas pequeñas y trapos humedecidos con desinfectante."] },
-            { id: "5", titulo: "VENTILACIÓN Y AIRE ACONDICIONADO", items: ["Si los trabajos implican una altura de 1,80 metros o más, ver recordatorios.", "Una vez al mes, limpiar los difusores y rejillas del sistema de ventilación o aire acondicionado.", "Cuidar que no se estropeen ni se humedezcan los filtros y otras partes delicadas.", "Limpiar los ventiladores con un plumero."] },
-            { id: "6", titulo: "EXTERIORES", items: ["Barrer los andadores, remover manchas de moho o humedad, limpiar los jardines y regar las plantas.", "Recoger y eliminar toda la basura que exista.", "Retirar los objetos, materiales o herramientas de las áreas exteriores."] }
-        ];
+        // Esperar a que la página cargue por completo para que "listaDatos" ya esté disponible
+        window.onload = function() {
+            var estado = JSON.parse(localStorage.getItem("checklist_v5") || "{}");
+            var app = document.getElementById("app");
 
-        var estado = JSON.parse(localStorage.getItem("checklist_pwa") || "{}");
-        var app = document.getElementById("app");
+            for(var i=0; i<listaDatos.length; i++) {
+                var sec = listaDatos[i];
+                var div = document.createElement("div");
+                div.className = "seccion abierta";
+                div.id = "sec-" + sec.id;
 
-        for(var i=0; i<secciones.length; i++) {
-            var sec = secciones[i];
-            var div = document.createElement("div");
-            div.className = "seccion abierta";
-            div.id = "sec-" + sec.id;
+                var html = '<div class="seccion-cab" onclick="document.getElementById(\'sec-' + sec.id + '\').classList.toggle(\'abierta\')">';
+                html += '<span>' + sec.id + '.0</span><h2>' + sec.titulo + '</h2>';
+                html += '<span class="contador" id="cont-' + sec.id + '">0/' + sec.items.length + '</span></div>';
+                html += '<div class="seccion-cuerpo">';
 
-            var html = '<div class="seccion-cab" onclick="document.getElementById(\'sec-' + sec.id + '\').classList.toggle(\'abierta\')">';
-            html += '<span>' + sec.id + '.0</span><h2>' + sec.titulo + '</h2>';
-            html += '<span class="contador" id="cont-' + sec.id + '">0/' + sec.items.length + '</span></div>';
-            html += '<div class="seccion-cuerpo">';
+                if(sec.nota) html += '<div class="nota"> <b>Nota:</b> ' + sec.nota + '</div>';
 
-            if(sec.nota) html += '<div class="nota"> <b>Nota:</b> ' + sec.nota + '</div>';
-
-            for(var j=0; j<sec.items.length; j++) {
-                var idT = sec.id + "-" + j;
-                var clase = estado[idT] ? " hecha" : "";
-                html += '<div class="actividad' + clase + '" id="task-' + idT + '" onclick="toggleTarea(\'' + idT + '\')">';
-                html += '<div class="check"></div><div class="texto">' + sec.items[j] + '</div></div>';
+                for(var j=0; j<sec.items.length; j++) {
+                    var idT = sec.id + "-" + j;
+                    var clase = estado[idT] ? " hecha" : "";
+                    html += '<div class="actividad' + clase + '" id="task-' + idT + '" onclick="toggleTarea(\'' + idT + '\')">';
+                    html += '<div class="check"></div><div class="texto">' + sec.items[j] + '</div></div>';
+                }
+                html += '</div>';
+                div.innerHTML = html;
+                app.appendChild(div);
             }
-            html += '</div>';
-            div.innerHTML = html;
-            app.appendChild(div);
-        }
+            actualizarProgreso();
+        };
 
         function toggleTarea(id) {
+            var estado = JSON.parse(localStorage.getItem("checklist_v5") || "{}");
             estado[id] = !estado[id];
             document.getElementById("task-" + id).classList.toggle("hecha", estado[id]);
-            localStorage.setItem("checklist_pwa", JSON.stringify(estado));
+            localStorage.setItem("checklist_v5", JSON.stringify(estado));
             actualizarProgreso();
         }
 
         function actualizarProgreso() {
+            var estado = JSON.parse(localStorage.getItem("checklist_v5") || "{}");
             var total = 0, hechas = 0;
-            for(var i=0; i<secciones.length; i++) {
-                var sec = secciones[i];
+            for(var i=0; i<listaDatos.length; i++) {
+                var sec = listaDatos[i];
                 var hSec = 0;
                 for(var j=0; j<sec.items.length; j++) {
                     if(estado[sec.id + "-" + j]) hSec++;
@@ -105,8 +98,10 @@
                 total += sec.items.length;
                 hechas += hSec;
                 var cont = document.getElementById("cont-" + sec.id);
-                cont.innerHTML = hSec + "/" + sec.items.length;
-                cont.style.color = (hSec === sec.items.length) ? "#16a34a" : "#64748b";
+                if(cont) {
+                    cont.innerHTML = hSec + "/" + sec.items.length;
+                    cont.style.color = (hSec === sec.items.length) ? "#16a34a" : "#64748b";
+                }
             }
             var pct = total > 0 ? Math.round((hechas/total)*100) : 0;
             document.getElementById("barraGlobal").style.width = pct + "%";
@@ -115,32 +110,12 @@
 
         function reiniciar() {
             if(confirm("¿Borrar todo el progreso?")) {
-                estado = {};
-                localStorage.removeItem("checklist_pwa");
+                localStorage.removeItem("checklist_v5");
                 var tareas = document.getElementsByClassName("actividad");
                 for(var i=0; i<tareas.length; i++) tareas[i].classList.remove("hecha");
                 actualizarProgreso();
             }
         }
-
-        function exportar() {
-            var texto = "REPORTE DE LIMPIEZA\n\n";
-            for(var i=0; i<secciones.length; i++) {
-                var sec = secciones[i];
-                texto += "[" + sec.titulo + "]\n";
-                for(var j=0; j<sec.items.length; j++) {
-                    var check = estado[sec.id + "-" + j] ? "[X]" : "[ ]";
-                    texto += check + " " + sec.items[j] + "\n";
-                }
-                texto += "\n";
-            }
-            var a = document.createElement("a");
-            a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(texto);
-            a.download = "reporte_limpieza.txt";
-            a.click();
-        }
-
-        actualizarProgreso();
     </script>
 </body>
 </html>
